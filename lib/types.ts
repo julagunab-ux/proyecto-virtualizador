@@ -1,3 +1,5 @@
+import type { Alerta, Cita } from "@/lib/revision";
+
 export type TipoCampo = "corto" | "largo" | "numero" | "imagen" | "lista";
 
 export interface Campo {
@@ -45,6 +47,11 @@ export interface CapaData {
   triggers: TriggerData[];
   extra: Record<string, unknown>;
   items: ItemData[];
+  brief: string;
+  generacion: string; // "" (manual) | "pendiente" | "generada" | "error"
+  citas: Cita[];
+  alertas: Alerta[];
+  revisadaEn: string | null;
 }
 
 export interface InteraccionCatalogoData {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { clasesBoton } from "@/components/ui/Boton";
 
 export default function BotonAccion({
   url,
@@ -41,10 +42,7 @@ export default function BotonAccion({
     router.refresh();
   }
 
-  const clase =
-    estilo === "boton"
-      ? "text-xs bg-black text-white rounded px-3 py-1.5 disabled:opacity-50 whitespace-nowrap"
-      : "text-xs text-emerald-700 hover:underline disabled:opacity-50 whitespace-nowrap";
+  const clase = estilo === "boton" ? `${clasesBoton("primario", true)} whitespace-nowrap` : "enlace text-[13px] whitespace-nowrap";
 
   return (
     <button onClick={click} disabled={ocupado} className={clase}>

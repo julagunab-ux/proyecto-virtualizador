@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import BotonEliminar from "@/components/BotonEliminar";
 import BotonEditar from "@/components/BotonEditar";
+import { clasesBoton } from "@/components/ui/Boton";
 
 export const dynamic = "force-dynamic";
 
@@ -13,23 +14,27 @@ export default async function Home() {
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <h1 className="text-2xl font-semibold mb-6">Cursos</h1>
+      <h1 className="mb-6">Cursos</h1>
 
-      <Link
-        href="/cursos/nuevo"
-        className="inline-block bg-black text-white rounded px-4 py-2 text-sm"
-      >
-        + Nuevo curso (cuestionario de inicio)
-      </Link>
+      <div className="flex flex-wrap items-center gap-4">
+        <Link href="/cursos/nuevo" className={clasesBoton("primario")}>
+          + Nuevo curso (cuestionario de inicio)
+        </Link>
+        {process.env.NODE_ENV !== "production" && (
+          <Link href="/diagnostico-ia" className="text-sm font-bold">
+            Diagnóstico de IA
+          </Link>
+        )}
+      </div>
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {cursos.map((curso) => (
-          <li key={curso.id} className="border rounded-lg p-4 hover:bg-zinc-50 flex justify-between items-start gap-3">
-            <div>
-              <Link href={`/cursos/${curso.id}`} className="font-medium">
+          <li key={curso.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="min-w-0">
+              <Link href={`/cursos/${curso.id}`} className="font-bold break-words">
                 {curso.linea}_{curso.nivel}_{curso.titulo}_{curso.periodo}
               </Link>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-texto-suave">
                 {curso.lecciones.length} lección(es)
               </p>
             </div>
@@ -53,7 +58,7 @@ export default async function Home() {
           </li>
         ))}
         {cursos.length === 0 && (
-          <p className="text-zinc-500">Aún no hay cursos creados.</p>
+          <p className="text-texto-suave">Aún no hay cursos creados.</p>
         )}
       </ul>
     </div>

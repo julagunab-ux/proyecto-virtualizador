@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
 
 export default function DecisionForm({
   cursoId,
@@ -33,29 +34,31 @@ export default function DecisionForm({
   }
 
   return (
-    <form onSubmit={enviar} className="border rounded-lg p-4 bg-zinc-50 space-y-2">
+    <form onSubmit={enviar} className="tarjeta space-y-3">
       <textarea
+        aria-label="Decisión o cambio de criterio"
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Decisión o cambio de criterio (ej. En la Lección 3 Uifcito sí será protagonista)"
         rows={2}
-        className="border rounded px-2 py-1 text-sm w-full"
+        className="w-full"
         required
       />
-      <div className="flex gap-2 items-center">
+      <div className="flex flex-wrap gap-3 items-center">
         <select
+          aria-label="A qué aplica"
           value={leccionRef}
           onChange={(e) => setLeccionRef(e.target.value)}
-          className="border rounded px-2 py-1 text-sm"
+          className="max-w-full"
         >
           <option value="">Aplica a todo el curso</option>
           {lecciones.map((l) => (
             <option key={l} value={l}>{l}</option>
           ))}
         </select>
-        <button type="submit" disabled={guardando} className="bg-black text-white rounded px-3 py-1 text-sm disabled:opacity-50">
+        <Boton type="submit" variante="secundario" disabled={guardando}>
           {guardando ? "Guardando..." : "Agregar a la bitácora"}
-        </button>
+        </Boton>
       </div>
     </form>
   );

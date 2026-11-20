@@ -43,7 +43,7 @@ export default function BotonEliminar({
     <button
       onClick={handleClick}
       disabled={eliminando}
-      className="text-xs text-red-600 hover:underline disabled:opacity-50 whitespace-nowrap"
+      className="enlace text-[13px] whitespace-nowrap"
     >
       {eliminando ? "Eliminando..." : texto}
     </button>

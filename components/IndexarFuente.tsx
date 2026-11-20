@@ -2,6 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
+import Chip, { type Estado } from "@/components/ui/Chip";
+import Aviso from "@/components/ui/Aviso";
 
 const ETIQUETA_ESTADO: Record<string, string> = {
   pendiente: "Sin indexar",
@@ -81,56 +84,69 @@ export default function IndexarFuente({
     enviar(datos);
   }
 
-  const boton = "text-xs bg-black text-white rounded px-3 py-1 disabled:opacity-50 whitespace-nowrap";
+  const color = { indexada: "exito", error: "error", indexando: "aviso" }[estado] as Estado | undefined;
+  const simbolo = { indexada: "✓", error: "✕", indexando: "…" }[estado];
 
   return (
-    <div className="mt-2 text-xs space-y-1">
-      <p className={estado === "error" ? "text-red-600" : "text-zinc-600"}>
-        {ETIQUETA_ESTADO[estado] ?? estado}
-        {estado === "indexada" &&
-          ` — ${fragmentos} fragmentos, ${textoChars.toLocaleString("es-CO")} caracteres (desde ${indexadoDesde}${
-            indexadoEn ? `, ${indexadoEn}` : ""
-          })`}
-        {estado === "error" && errorIndexado && `: ${errorIndexado}`}
+    <div className="mt-2 text-[13px] space-y-2">
+      <p className="flex flex-wrap items-center gap-2">
+        <Chip estado={color ?? "neutro"} simbolo={simbolo}>
+          {ETIQUETA_ESTADO[estado] ?? estado}
+        </Chip>
+        <span className="text-texto-suave">
+          {estado === "indexada" &&
+            `${fragmentos} fragmentos, ${textoChars.toLocaleString("es-CO")} caracteres (desde ${indexadoDesde}${
+              indexadoEn ? `, ${indexadoEn}` : ""
+            })`}
+          {estado === "error" && errorIndexado}
+        </span>
       </p>
 
       <details>
-        <summary className="cursor-pointer text-blue-600">
+        <summary className="font-bold underline decoration-2 underline-offset-[3px] min-h-[44px] inline-flex items-center">
           {estado === "indexada" ? "Reindexar" : "Indexar contenido"}
         </summary>
 
-        <div className="mt-2 space-y-3 border rounded p-3 bg-zinc-50">
+        <div className="ficha mt-2 space-y-3">
           {tieneLink && (
             <div>
-              <button onClick={desdeLink} disabled={ocupado} className={boton}>
+              <Boton chico onClick={desdeLink} disabled={ocupado}>
                 Indexar desde el link
-              </button>
+              </Boton>
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <input ref={archivoRef} type="file" accept=".pdf,.txt,.md" className="text-xs" />
-            <button onClick={desdeArchivo} disabled={ocupado} className={boton}>
+          <div className="flex flex-wrap items-center gap-3">
+            <input ref={archivoRef} type="file" accept=".pdf,.txt,.md" aria-label="Archivo a indexar" className="max-w-full" />
+            <Boton chico onClick={desdeArchivo} disabled={ocupado}>
               Indexar archivo
-            </button>
+            </Boton>
           </div>
-          <p className="text-zinc-500">PDF, TXT o MD de hasta 4 MB. Los PDF escaneados (solo imagen) no tienen texto.</p>
+          <p className="text-texto-suave">PDF, TXT o MD de hasta 4 MB. Los PDF escaneados (solo imagen) no tienen texto.</p>
 
-          <div className="space-y-1">
+          <div className="space-y-2">
             <textarea
+              aria-label="Texto de la fuente"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder="O pega aquí el texto de la fuente"
               rows={4}
-              className="border rounded px-2 py-1 w-full text-xs"
+              className="w-full"
             />
-            <button onClick={desdeTexto} disabled={ocupado} className={boton}>
+            <Boton chico onClick={desdeTexto} disabled={ocupado}>
               Indexar texto pegado
-            </button>
+            </Boton>
           </div>
 
-          {ocupado && <p className="text-zinc-600">Indexando... puede tardar hasta un minuto.</p>}
-          {mensaje && <p className={mensaje.ok ? "text-green-700" : "text-red-600"}>{mensaje.texto}</p>}
+          {ocupado && (
+            <Aviso tipo="info">Indexando... puede tardar hasta un minuto.</Aviso>
+          )}
+          {mensaje && (
+            <Aviso tipo={mensaje.ok ? "exito" : "error"}>
+              {mensaje.ok ? "✓ " : "✕ "}
+              {mensaje.texto}
+            </Aviso>
+          )}
         </div>
       </details>
     </div>

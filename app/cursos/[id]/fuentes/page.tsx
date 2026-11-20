@@ -28,36 +28,36 @@ export default async function FuentesPage({
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href={`/cursos/${curso.id}`} className="text-sm text-zinc-500">
+      <Link href={`/cursos/${curso.id}`} className="text-sm text-texto-suave">
         &larr; {curso.titulo}
       </Link>
-      <h1 className="text-2xl font-semibold mt-2 mb-1">Fuentes del curso</h1>
-      <p className="text-sm text-zinc-500 mb-6">
+      <h1 className="mt-2 mb-1">Fuentes del curso</h1>
+      <p className="text-sm text-texto-suave mb-6">
         Estado declarado en el inicio: {etiqueta(OPC_FUENTES, curso.fuentesEstado)}.
         {pendientes > 0 && ` Hay ${pendientes} fuente(s) sugerida(s) pendiente(s) de tu aprobación; no se guionizan con base en ellas hasta aprobarlas.`}
       </p>
 
       <FuenteForm cursoId={curso.id} />
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {curso.fuentes.map((f) => (
-          <li key={f.id} className="border rounded-lg p-4 flex justify-between items-start gap-3">
-            <div className="space-y-1">
-              <p className="font-medium">
+          <li key={f.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="space-y-1 min-w-0 flex-1">
+              <p className="font-bold break-words">
                 {f.url.startsWith("http") ? (
-                  <a href={f.url} target="_blank" rel="noreferrer" className="underline">
+                  <a href={f.url} target="_blank" rel="noreferrer" >
                     {f.titulo}
                   </a>
                 ) : (
                   f.titulo
                 )}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-[13px] text-texto-suave">
                 {etiqueta(TIPOS_FUENTE, f.tipo)} · {f.origen === "sugerida" ? "Sugerida" : "Aportada por ti"} ·{" "}
                 {f.aprobada ? "Aprobada" : "Pendiente de aprobación"} · Consultada el{" "}
                 {f.fechaConsulta.toLocaleDateString("es-CO")}
               </p>
-              {f.url && !f.url.startsWith("http") && <p className="text-xs text-zinc-500">Ubicación: {f.url}</p>}
+              {f.url && !f.url.startsWith("http") && <p className="text-[13px] text-texto-suave">Ubicación: {f.url}</p>}
               {f.descripcion && <p className="text-sm">{f.descripcion}</p>}
               <IndexarFuente
                 fuenteId={f.id}
@@ -98,7 +98,7 @@ export default async function FuentesPage({
           </li>
         ))}
         {curso.fuentes.length === 0 && (
-          <p className="text-zinc-500">Aún no hay fuentes registradas.</p>
+          <p className="text-texto-suave">Aún no hay fuentes registradas.</p>
         )}
       </ul>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
 
 export default function CrearCursoForm() {
   const router = useRouter();
@@ -25,18 +26,18 @@ export default function CrearCursoForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap gap-2 border rounded-lg p-4 bg-zinc-50">
-      <input placeholder="Línea (ej. CON)" value={linea} onChange={(e) => setLinea(e.target.value)} className="border rounded px-2 py-1 text-sm" required />
-      <input placeholder="Título del curso" value={titulo} onChange={(e) => setTitulo(e.target.value)} className="border rounded px-2 py-1 text-sm flex-1" required />
-      <select value={nivel} onChange={(e) => setNivel(e.target.value)} className="border rounded px-2 py-1 text-sm">
+    <form onSubmit={handleSubmit} className="tarjeta flex flex-wrap gap-3">
+      <input aria-label="Línea" placeholder="Línea (ej. CON)" value={linea} onChange={(e) => setLinea(e.target.value)} required />
+      <input aria-label="Título del curso" placeholder="Título del curso" value={titulo} onChange={(e) => setTitulo(e.target.value)} className="flex-1" required />
+      <select aria-label="Nivel" value={nivel} onChange={(e) => setNivel(e.target.value)}>
         <option value="FUN">FUN</option>
         <option value="INT">INT</option>
         <option value="AVA">AVA</option>
       </select>
-      <input placeholder="Periodo (ej. 2026-2)" value={periodo} onChange={(e) => setPeriodo(e.target.value)} className="border rounded px-2 py-1 text-sm" required />
-      <button type="submit" disabled={loading} className="bg-black text-white rounded px-3 py-1 text-sm">
+      <input aria-label="Periodo" placeholder="Periodo (ej. 2026-2)" value={periodo} onChange={(e) => setPeriodo(e.target.value)} required />
+      <Boton type="submit" variante="primario" disabled={loading}>
         {loading ? "Creando..." : "Crear curso"}
-      </button>
+      </Boton>
     </form>
   );
 }

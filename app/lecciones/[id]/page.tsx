@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import CrearDiapositivaForm from "@/components/CrearDiapositivaForm";
 import BotonEliminar from "@/components/BotonEliminar";
 import BotonEditar from "@/components/BotonEditar";
+import { clasesBoton } from "@/components/ui/Boton";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,12 @@ export default async function LeccionPage({
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href={`/cursos/${leccion.cursoId}`} className="text-sm text-zinc-500">
+      <Link href={`/cursos/${leccion.cursoId}`} className="text-sm text-texto-suave">
         &larr; {leccion.curso.titulo}
       </Link>
 
-      <div className="flex justify-between items-start mt-2 mb-2 gap-3">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex flex-wrap justify-between items-start mt-2 mb-4 gap-3">
+        <h1 className="min-w-0 break-words">
           Lección {leccion.numero}: {leccion.titulo}
         </h1>
         <div className="flex gap-3">
@@ -54,25 +55,31 @@ export default async function LeccionPage({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
+      <nav aria-label="Acciones de la lección" className="flex flex-wrap gap-3 mb-8">
         <Link
           href={`/lecciones/${leccion.id}/especificaciones`}
-          className="text-xs border rounded px-3 py-1.5 hover:bg-zinc-50"
+          className={clasesBoton("secundario", true)}
         >
           Especificaciones de generación
         </Link>
-      </div>
+        <Link
+          href={`/lecciones/${leccion.id}/generar`}
+          className={clasesBoton("secundario", true)}
+        >
+          Generar con IA
+        </Link>
+      </nav>
 
       <CrearDiapositivaForm leccionId={leccion.id} siguienteNumero={leccion.diapositivas.length + 1} />
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {leccion.diapositivas.map((diapositiva) => (
-          <li key={diapositiva.id} className="border rounded-lg p-4 hover:bg-zinc-50 flex justify-between items-start gap-3">
-            <div>
-              <Link href={`/diapositivas/${diapositiva.id}`} className="font-medium">
+          <li key={diapositiva.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="min-w-0">
+              <Link href={`/diapositivas/${diapositiva.id}`} className="font-bold">
                 Diapositiva {diapositiva.numero}: {diapositiva.titulo}
               </Link>
-              <p className="text-sm text-zinc-500">{diapositiva.capas.length} capa(s)</p>
+              <p className="text-sm text-texto-suave">{diapositiva.capas.length} capa(s)</p>
             </div>
             <div className="flex gap-3">
               <BotonEditar
@@ -92,7 +99,7 @@ export default async function LeccionPage({
           </li>
         ))}
         {leccion.diapositivas.length === 0 && (
-          <p className="text-zinc-500">Aún no hay diapositivas en esta lección.</p>
+          <p className="text-texto-suave">Aún no hay diapositivas en esta lección.</p>
         )}
       </ul>
     </div>

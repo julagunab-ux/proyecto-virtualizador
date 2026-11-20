@@ -22,10 +22,16 @@ export const MAX_CONSULTA = 500;
 export async function buscarFuentes(
   cursoId: string,
   consulta: string,
-  k = 6
+  k = 6,
+  soloFuentes?: string[] // si se pasa, solo se consultan estas fuentes (además de aprobadas e indexadas)
 ): Promise<RespuestaBusqueda> {
   const fuentes = await prisma.fuente.findMany({
-    where: { cursoId, aprobada: true, estadoIndexado: "indexada" },
+    where: {
+      cursoId,
+      aprobada: true,
+      estadoIndexado: "indexada",
+      ...(soloFuentes ? { id: { in: soloFuentes } } : {}),
+    },
     select: { id: true },
   });
 

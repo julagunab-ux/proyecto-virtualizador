@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LINEAS, NIVELES, OPC_EJEMPLO, OPC_FUENTES, OPC_HERRAMIENTA } from "@/lib/kickoff";
+import Boton from "@/components/ui/Boton";
+import Campo from "@/components/ui/Campo";
 
 export default function KickoffForm() {
   const router = useRouter();
@@ -53,56 +55,55 @@ export default function KickoffForm() {
     router.push(fuentesEstado === "pendiente" ? `/cursos/${curso.id}` : `/cursos/${curso.id}/fuentes`);
   }
 
-  const campo = "border rounded px-3 py-2 text-sm w-full";
-  const etiqueta = "text-sm font-medium";
-
   return (
-    <form onSubmit={enviar} className="space-y-5">
-      <div className="space-y-1">
-        <label className={etiqueta}>1. Línea del curso</label>
-        <select value={lineaSel} onChange={(e) => setLineaSel(e.target.value)} className={campo}>
-          {LINEAS.map((l) => (
-            <option key={l.codigo} value={l.codigo}>
-              {l.codigo} — {l.nombre}
-            </option>
-          ))}
-          <option value="OTRA">Otra (definir código nuevo)</option>
-        </select>
+    <form onSubmit={enviar} className="tarjeta space-y-5">
+      <div className="space-y-2">
+        <Campo etiqueta="1. Línea del curso">
+          <select value={lineaSel} onChange={(e) => setLineaSel(e.target.value)} className="w-full">
+            {LINEAS.map((l) => (
+              <option key={l.codigo} value={l.codigo}>
+                {l.codigo} — {l.nombre}
+              </option>
+            ))}
+            <option value="OTRA">Otra (definir código nuevo)</option>
+          </select>
+        </Campo>
         {lineaSel === "OTRA" && (
           <input
+            aria-label="Código de la línea nueva"
             value={lineaOtra}
             onChange={(e) => setLineaOtra(e.target.value)}
             placeholder="Código corto de 3 letras, ej. ADM"
             maxLength={5}
-            className={campo}
+            className="w-full"
             required
           />
         )}
       </div>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>2. Título del curso (se usa tal cual en la nomenclatura de archivos)</label>
-        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} className={campo} required />
-      </div>
+      <Campo etiqueta="2. Título del curso (se usa tal cual en la nomenclatura de archivos)">
+        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} className="w-full" required />
+      </Campo>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>3. Fuentes del contenido</label>
-        <select value={fuentesEstado} onChange={(e) => setFuentesEstado(e.target.value)} className={campo}>
+      <Campo etiqueta="3. Fuentes del contenido">
+        <select value={fuentesEstado} onChange={(e) => setFuentesEstado(e.target.value)} className="w-full">
           {OPC_FUENTES.map((o) => (
             <option key={o.valor} value={o.valor}>{o.label}</option>
           ))}
         </select>
-      </div>
+      </Campo>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>4. ¿El curso tendrá un ejemplo integrador?</label>
-        <select value={ejemploIntegrador} onChange={(e) => setEjemploIntegrador(e.target.value)} className={campo}>
-          {OPC_EJEMPLO.map((o) => (
-            <option key={o.valor} value={o.valor}>{o.label}</option>
-          ))}
-        </select>
+      <div className="space-y-2">
+        <Campo etiqueta="4. ¿El curso tendrá un ejemplo integrador?">
+          <select value={ejemploIntegrador} onChange={(e) => setEjemploIntegrador(e.target.value)} className="w-full">
+            {OPC_EJEMPLO.map((o) => (
+              <option key={o.valor} value={o.valor}>{o.label}</option>
+            ))}
+          </select>
+        </Campo>
         {ejemploIntegrador !== "no" && (
           <textarea
+            aria-label="Descripción del ejemplo integrador"
             value={ejemploDesc}
             onChange={(e) => setEjemploDesc(e.target.value)}
             placeholder={
@@ -111,52 +112,43 @@ export default function KickoffForm() {
                 : "Describe el caso. Las lecciones donde aparece se marcan después, en el botón Editar de cada lección"
             }
             rows={2}
-            className={campo}
+            className="w-full"
           />
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <label className={etiqueta}>5. Nivel</label>
-          <select value={nivel} onChange={(e) => setNivel(e.target.value)} className={campo}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Campo etiqueta="5. Nivel">
+          <select value={nivel} onChange={(e) => setNivel(e.target.value)} className="w-full">
             {NIVELES.map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>
-        </div>
-        <div className="space-y-1">
-          <label className={etiqueta}>6. Periodo / cohorte (Año-Semestre)</label>
-          <input value={periodo} onChange={(e) => setPeriodo(e.target.value)} className={campo} required />
-        </div>
+        </Campo>
+        <Campo etiqueta="6. Periodo / cohorte (Año-Semestre)">
+          <input value={periodo} onChange={(e) => setPeriodo(e.target.value)} className="w-full" required />
+        </Campo>
       </div>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>7. Herramienta de destino</label>
-        <select value={herramienta} onChange={(e) => setHerramienta(e.target.value)} className={campo}>
+      <Campo etiqueta="7. Herramienta de destino">
+        <select value={herramienta} onChange={(e) => setHerramienta(e.target.value)} className="w-full">
           {OPC_HERRAMIENTA.map((o) => (
             <option key={o.valor} value={o.valor}>{o.label}</option>
           ))}
         </select>
-      </div>
+      </Campo>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>Duración objetivo por lección (se confirma aquí, no se asume)</label>
-        <input value={duracionObjetivo} onChange={(e) => setDuracionObjetivo(e.target.value)} className={campo} />
-      </div>
+      <Campo etiqueta="Duración objetivo por lección (se confirma aquí, no se asume)">
+        <input value={duracionObjetivo} onChange={(e) => setDuracionObjetivo(e.target.value)} className="w-full" />
+      </Campo>
 
-      <div className="space-y-1">
-        <label className={etiqueta}>Temario (pégalo tal cual; es la base para proponer la arquitectura)</label>
-        <textarea value={temario} onChange={(e) => setTemario(e.target.value)} rows={8} className={campo} />
-      </div>
+      <Campo etiqueta="Temario (pégalo tal cual; es la base para proponer la arquitectura)">
+        <textarea value={temario} onChange={(e) => setTemario(e.target.value)} rows={8} className="w-full" />
+      </Campo>
 
-      <button
-        type="submit"
-        disabled={enviando}
-        className="bg-black text-white rounded px-4 py-2 text-sm disabled:opacity-50"
-      >
+      <Boton type="submit" variante="primario" disabled={enviando}>
         {enviando ? "Creando..." : "Crear curso"}
-      </button>
+      </Boton>
     </form>
   );
 }

@@ -5,6 +5,8 @@ import CrearLeccionForm from "@/components/CrearLeccionForm";
 import BotonEliminar from "@/components/BotonEliminar";
 import BotonEditar from "@/components/BotonEditar";
 import BotonAccion from "@/components/BotonAccion";
+import { clasesBoton } from "@/components/ui/Boton";
+import Chip from "@/components/ui/Chip";
 import {
   NIVELES,
   OPC_EJEMPLO,
@@ -38,13 +40,14 @@ export default async function CursoPage({
 
   const campoFicha = "text-sm";
   const modoEjemplo = normalizarEjemplo(curso.ejemploIntegrador);
+  const accion = `${clasesBoton("secundario", true)}`;
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href="/" className="text-sm text-zinc-500">&larr; Cursos</Link>
+      <Link href="/" className="text-sm text-texto-suave">&larr; Cursos</Link>
 
-      <div className="flex justify-between items-start mt-2 mb-2 gap-3">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex flex-wrap justify-between items-start mt-2 mb-4 gap-3">
+        <h1 className="break-words min-w-0">
           {curso.linea}_{curso.nivel}_{curso.titulo}_{curso.periodo}
         </h1>
         <div className="flex gap-3">
@@ -79,82 +82,69 @@ export default async function CursoPage({
           />
           <BotonEliminar
             url={`/api/cursos/${curso.id}`}
-            mensaje={`¿Eliminar el curso "${curso.titulo}"? Se borrarán también sus lecciones, diapositivas, capas, fuentes y bitácora. Esta acción no se puede deshacer.`}
+            mensaje={`¿Eliminar el curso "${curso.titulo}"? Se borrarán también sus lecciones, diapositivas, capas, fuentes, bitácora y registros de uso de IA. Esta acción no se puede deshacer.`}
             redirigirA="/"
             texto="Eliminar curso"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        <a
-          href={`/api/export/${curso.id}/excel`}
-          className="text-xs bg-emerald-600 text-white rounded px-3 py-1.5 hover:bg-emerald-700"
-        >
+      <nav aria-label="Acciones del curso" className="flex flex-wrap gap-3 mb-8">
+        <a href={`/api/export/${curso.id}/excel`} className={clasesBoton("primario", true)}>
           Exportar a Excel
         </a>
-        <a
-          href={`/api/export/${curso.id}/word`}
-          className="text-xs bg-blue-600 text-white rounded px-3 py-1.5 hover:bg-blue-700"
-        >
+        <a href={`/api/export/${curso.id}/word`} className={`${clasesBoton("secundario", true)}`}>
           Exportar a Word
         </a>
-        <Link
-          href={`/cursos/${curso.id}/fuentes`}
-          className="text-xs border rounded px-3 py-1.5 hover:bg-zinc-50"
-        >
+        <Link href={`/cursos/${curso.id}/fuentes`} className={accion}>
           Fuentes ({curso._count.fuentes})
         </Link>
-        <Link
-          href={`/cursos/${curso.id}/bitacora`}
-          className="text-xs border rounded px-3 py-1.5 hover:bg-zinc-50"
-        >
+        <Link href={`/cursos/${curso.id}/bitacora`} className={accion}>
           Bitácora ({curso._count.decisiones})
         </Link>
-        <Link
-          href={`/cursos/${curso.id}/busqueda`}
-          className="text-xs border rounded px-3 py-1.5 hover:bg-zinc-50"
-        >
+        <Link href={`/cursos/${curso.id}/busqueda`} className={accion}>
           Probar búsqueda
         </Link>
-      </div>
+        <Link href={`/cursos/${curso.id}/costos`} className={accion}>
+          Costos de IA
+        </Link>
+      </nav>
 
-      <div className="border rounded-lg p-4 mb-8 space-y-1">
-        <h2 className="text-sm font-semibold mb-2">Ficha del curso</h2>
+      <section className="tarjeta mb-8 space-y-1">
+        <h2 className="etiqueta mb-2">Ficha del curso</h2>
         <p className={campoFicha}>
-          <span className="font-medium">Ejemplo integrador:</span>{" "}
+          <span className="font-bold">Ejemplo integrador:</span>{" "}
           {etiqueta(OPC_EJEMPLO, normalizarEjemplo(curso.ejemploIntegrador))}
           {curso.ejemploDesc && ` — ${curso.ejemploDesc}`}
         </p>
         <p className={campoFicha}>
-          <span className="font-medium">Duración objetivo por lección:</span>{" "}
+          <span className="font-bold">Duración objetivo por lección:</span>{" "}
           {curso.duracionObjetivo || "sin definir"}
         </p>
         <p className={campoFicha}>
-          <span className="font-medium">Fuentes:</span> {etiqueta(OPC_FUENTES, curso.fuentesEstado)}
+          <span className="font-bold">Fuentes:</span> {etiqueta(OPC_FUENTES, curso.fuentesEstado)}
         </p>
         <p className={campoFicha}>
-          <span className="font-medium">Herramienta de destino:</span>{" "}
+          <span className="font-bold">Herramienta de destino:</span>{" "}
           {etiqueta(OPC_HERRAMIENTA, curso.herramienta)}
         </p>
         {curso.temario && (
           <details className="pt-1">
-            <summary className="text-sm font-medium cursor-pointer">Temario</summary>
+            <summary className="text-sm font-bold">Temario</summary>
             <p className="text-sm whitespace-pre-wrap mt-1">{curso.temario}</p>
           </details>
         )}
-      </div>
+      </section>
 
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="text-lg font-semibold">Arquitectura del curso</h2>
-        <div className="flex items-center gap-3">
-          <span
-            className={`text-xs px-2 py-1 rounded ${
-              curso.arquitecturaAprobada ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
-            }`}
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+        <h2 className="text-lg">Arquitectura del curso</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Chip
+            estado={curso.arquitecturaAprobada ? "exito" : "aviso"}
+            simbolo={curso.arquitecturaAprobada ? "✓" : "!"}
           >
             {curso.arquitecturaAprobada ? "Aprobada" : "Pendiente de aprobación"}
-          </span>
+          </Chip>
           {curso.arquitecturaAprobada ? (
             <BotonAccion
               url={`/api/cursos/${curso.id}`}
@@ -176,20 +166,20 @@ export default async function CursoPage({
 
       <CrearLeccionForm cursoId={curso.id} siguienteNumero={curso.lecciones.length + 1} />
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {curso.lecciones.map((leccion) => (
-          <li key={leccion.id} className="border rounded-lg p-4 hover:bg-zinc-50 flex justify-between items-start gap-3">
-            <div className="space-y-0.5">
-              <Link href={`/lecciones/${leccion.id}`} className="font-medium">
+          <li key={leccion.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="space-y-1 min-w-0">
+              <Link href={`/lecciones/${leccion.id}`} className="font-bold">
                 Lección {leccion.numero}: {leccion.titulo}
               </Link>
               {aplicaEjemplo(curso.ejemploIntegrador, leccion.usaEjemplo) && (
-                <span className="text-xs bg-blue-100 text-blue-700 rounded px-2 py-0.5">
-                  Ejemplo integrador
-                </span>
+                <div>
+                  <Chip estado="info">Ejemplo integrador</Chip>
+                </div>
               )}
               {leccion.objetivo && <p className="text-sm">{leccion.objetivo}</p>}
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-texto-suave">
                 {leccion.diapositivas.length} diapositiva(s)
                 {leccion.duracion && ` · Duración estimada: ${leccion.duracion}`}
               </p>
@@ -202,8 +192,11 @@ export default async function CursoPage({
                 return (
                   <Link
                     href={`/lecciones/${leccion.id}/especificaciones`}
-                    className={`text-xs ${estado.listo ? "text-green-700" : "text-amber-700"}`}
+                    className="inline-flex items-center gap-2 text-[13px] font-bold"
                   >
+                    <span aria-hidden className={`simbolo ${estado.listo ? "estado-exito" : "estado-aviso"}`}>
+                      {estado.listo ? "✓" : "!"}
+                    </span>
                     {estado.listo ? "Lista para generar" : "Faltan requisitos para generar"}
                   </Link>
                 );
@@ -248,7 +241,7 @@ export default async function CursoPage({
           </li>
         ))}
         {curso.lecciones.length === 0 && (
-          <p className="text-zinc-500">Aún no hay lecciones en este curso.</p>
+          <p className="text-texto-suave">Aún no hay lecciones en este curso.</p>
         )}
       </ul>
     </div>

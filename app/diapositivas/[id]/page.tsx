@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import CrearCapaForm from "@/components/CrearCapaForm";
 import BotonEliminar from "@/components/BotonEliminar";
 import BotonEditar from "@/components/BotonEditar";
+import Chip from "@/components/ui/Chip";
 import { filtroHerramienta } from "@/lib/kickoff";
 
 export const dynamic = "force-dynamic";
@@ -33,12 +34,12 @@ export default async function DiapositivaPage({
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href={`/lecciones/${diapositiva.leccionId}`} className="text-sm text-zinc-500">
+      <Link href={`/lecciones/${diapositiva.leccionId}`} className="text-sm text-texto-suave">
         &larr; {diapositiva.leccion.titulo}
       </Link>
 
-      <div className="flex justify-between items-start mt-2 mb-6 gap-3">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex flex-wrap justify-between items-start mt-2 mb-6 gap-3">
+        <h1 className="min-w-0 break-words">
           Diapositiva {diapositiva.numero}: {diapositiva.titulo}
         </h1>
         <div className="flex gap-3">
@@ -67,14 +68,19 @@ export default async function DiapositivaPage({
         interacciones={nombresInteraccion}
       />
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {diapositiva.capas.map((capa) => (
-          <li key={capa.id} className="border rounded-lg p-4 hover:bg-zinc-50 flex justify-between items-start gap-3">
-            <div>
-              <Link href={`/capas/${capa.id}`} className="font-medium">
+          <li key={capa.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="min-w-0 space-y-1">
+              <Link href={`/capas/${capa.id}`} className="font-bold">
                 Capa {capa.numero} — {capa.interaccion}
               </Link>
-              <p className="text-sm text-zinc-500">Estado: {capa.estado}</p>
+              <p className="text-sm text-texto-suave flex items-center gap-2">
+                Estado:{" "}
+                <Chip estado={capa.estado === "aprobada" ? "exito" : "neutro"} simbolo={capa.estado === "aprobada" ? "✓" : undefined}>
+                  {capa.estado}
+                </Chip>
+              </p>
             </div>
             <div className="flex gap-3">
               <BotonEditar
@@ -102,7 +108,7 @@ export default async function DiapositivaPage({
           </li>
         ))}
         {diapositiva.capas.length === 0 && (
-          <p className="text-zinc-500">Aún no hay capas en esta diapositiva.</p>
+          <p className="text-texto-suave">Aún no hay capas en esta diapositiva.</p>
         )}
       </ul>
     </div>

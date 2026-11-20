@@ -26,6 +26,7 @@ model Curso {
   lecciones      Leccion[]
   fuentes    Fuente[]
   decisiones Decision[]
+  registrosUso RegistroUso[]
 
   @@map("cursos")
 }
@@ -40,6 +41,8 @@ model Leccion {
   numDiapositivas Int?                         // null = aún no confirmado
   fuentesIds      String[] @default([])        // IDs de Fuente asignadas a esta lección
   notas           String   @default("")
+  estructuraPropuesta Json?                    // propuesta de la IA pendiente de aprobación
+  estructuraEn        DateTime?
   cursoId   String
   curso     Curso    @relation(fields: [cursoId], references: [id])
 
@@ -70,6 +73,15 @@ model Capa {
   audio          String   @default("")
   duracion       String   @default("")
   nombreArchivo  String   @default("")
+  brief           String    @default("")  // qué debe cubrir esta capa (lo define la estructura aprobada)
+  generacion      String    @default("")  // "" (manual) | "pendiente" | "generada" | "error"
+  errorGeneracion String    @default("")
+  modeloIA        String    @default("")
+  generadaEn      DateTime?
+  citas           Json      @default("[]") // [{ fuenteId, titulo, pagina?, fragmento }]
+  alertas         Json      @default("[]") // [{ codigo, nivel, texto }]
+  revisadaEn      DateTime?                // cuándo el usuario confirmó la revisión de citas y alertas
+  parteAudio      Int?                     // consecutivo estable del archivo de audio dentro de la lección
   diapositivaId  String
   diapositiva    Diapositiva @relation(fields: [diapositivaId], references: [id])
 
@@ -143,4 +155,25 @@ model Decision {
   curso      Curso    @relation(fields: [cursoId], references: [id])
 
   @@map("decisiones")
+}
+
+model RegistroUso {
+  id            String   @id @default(cuid())
+  cursoId       String
+  curso         Curso    @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  leccionId     String?
+  capaId        String?
+  tipo          String   // "estructura" | "capa"
+  modelo        String   @default("")
+  tokensEntrada Int      @default(0)
+  tokensSalida  Int      @default(0)
+  costoUsd      Float?   // null si el modelo no tiene precio en AI_PRECIOS
+  ms            Int      @default(0)
+  ok            Boolean  @default(true)
+  error         String   @default("")
+  intentos      Json?    // traza legible de cada intento (IntentoVista[]); sin llaves ni cuerpos crudos
+  creadoEn      DateTime @default(now())
+
+  @@index([cursoId, creadoEn])
+  @@map("registros_uso")
 }

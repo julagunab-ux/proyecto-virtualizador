@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
 
 export default function CrearDiapositivaForm({ leccionId, siguienteNumero }: { leccionId: string; siguienteNumero: number }) {
   const router = useRouter();
@@ -24,12 +25,12 @@ export default function CrearDiapositivaForm({ leccionId, siguienteNumero }: { l
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap gap-2 border rounded-lg p-4 bg-zinc-50">
-      <input type="number" value={numero} onChange={(e) => setNumero(Number(e.target.value))} className="border rounded px-2 py-1 text-sm w-20" />
-      <input placeholder="Título de la diapositiva" value={titulo} onChange={(e) => setTitulo(e.target.value)} className="border rounded px-2 py-1 text-sm flex-1" required />
-      <button type="submit" disabled={loading} className="bg-black text-white rounded px-3 py-1 text-sm">
+    <form onSubmit={handleSubmit} className="tarjeta flex flex-wrap gap-3">
+      <input type="number" aria-label="Número de la diapositiva" value={numero} onChange={(e) => setNumero(Number(e.target.value))} className="w-20" />
+      <input aria-label="Título de la diapositiva" placeholder="Título de la diapositiva" value={titulo} onChange={(e) => setTitulo(e.target.value)} className="flex-1 min-w-0" required />
+      <Boton type="submit" variante="secundario" disabled={loading}>
         {loading ? "Creando..." : "Agregar diapositiva"}
-      </button>
+      </Boton>
     </form>
   );
 }

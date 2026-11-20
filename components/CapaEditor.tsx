@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { CapaData, InteraccionCatalogoData, ItemData } from "@/lib/types";
 import Repeater from "./Repeater";
 import BotonEliminar from "./BotonEliminar";
+import PanelRespaldo from "./PanelRespaldo";
+import Boton from "./ui/Boton";
+import Campo from "./ui/Campo";
+import Chip from "./ui/Chip";
+import Aviso from "./ui/Aviso";
 
 export default function CapaEditor({ id }: { id: string }) {
   const router = useRouter();
@@ -12,6 +17,7 @@ export default function CapaEditor({ id }: { id: string }) {
   const [catalogo, setCatalogo] = useState<InteraccionCatalogoData | null>(null);
   const [errores, setErrores] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
+  const [revisada, setRevisada] = useState(false);
 
   // Carga inicial: la capa (con items) + su definición de interacción
   useEffect(() => {
@@ -19,6 +25,7 @@ export default function CapaEditor({ id }: { id: string }) {
       const resCapa = await fetch(`/api/capas/${id}`);
       const dataCapa: CapaData = await resCapa.json();
       setCapa(dataCapa);
+      setRevisada(!!dataCapa.revisadaEn);
 
       const resCat = await fetch(`/api/interacciones`);
       const todas: InteraccionCatalogoData[] = await resCat.json();
@@ -135,85 +142,122 @@ export default function CapaEditor({ id }: { id: string }) {
     setErrores(problemas);
     if (problemas.length > 0) return;
 
-    await guardarCapa({ estado: "aprobada" });
-    setCapa((prev) => (prev ? { ...prev, estado: "aprobada" } : prev));
+    setGuardando(true);
+    const res = await fetch(`/api/capas/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ estado: "aprobada", revisada }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setGuardando(false);
+    if (!res.ok) {
+      setErrores([data.error ?? "No se pudo aprobar la capa."]);
+      return;
+    }
+    setCapa((prev) => (prev ? { ...prev, estado: "aprobada", revisadaEn: data.revisadaEn ?? prev.revisadaEn } : prev));
   }
 
+  // El brief se guarda al salir del campo: el servidor decide si la capa pasa a "pendiente" de generación.
+  async function guardarBrief() {
+    if (!capa) return;
+    setGuardando(true);
+    const res = await fetch(`/api/capas/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brief: capa.brief }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setGuardando(false);
+    if (res.ok) setCapa((prev) => (prev ? { ...prev, brief: data.brief, generacion: data.generacion } : prev));
+  }
+
+  const requiereRevision = capa?.generacion === "generada" && capa.estado !== "aprobada" && !revisada;
+
   if (!capa || !catalogo) {
-    return <div className="max-w-3xl mx-auto py-16 px-6">Cargando capa...</div>;
+    return (
+      <div className="max-w-3xl mx-auto py-16 px-6" role="status">
+        Cargando capa...
+      </div>
+    );
   }
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6 space-y-6">
-      <button onClick={() => router.back()} className="text-sm text-zinc-500">
+      <button onClick={() => router.back()} className="enlace text-sm">
         &larr; Volver
       </button>
 
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <h1 className="min-w-0 break-words">
           Capa {capa.numero} — {capa.interaccion}
         </h1>
-        <span
-          className={`text-xs px-2 py-1 rounded ${
-            capa.estado === "aprobada" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
-          }`}
-        >
+        <Chip estado={capa.estado === "aprobada" ? "exito" : "aviso"} simbolo={capa.estado === "aprobada" ? "✓" : "!"}>
           {capa.estado}
-        </span>
+        </Chip>
       </div>
 
-      <div className="space-y-4">
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Explicación general</label>
+      <section className="tarjeta space-y-4">
+        <Campo etiqueta="Explicación general">
           <textarea
             value={capa.explicacion}
             onChange={(e) => actualizarCampo("explicacion", e.target.value)}
             rows={3}
-            className="border rounded px-3 py-2 text-sm"
           />
-        </div>
+        </Campo>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Visual</label>
+        <Campo etiqueta="Visual">
           <textarea
             value={capa.visual}
             onChange={(e) => actualizarCampo("visual", e.target.value)}
             rows={3}
-            className="border rounded px-3 py-2 text-sm"
           />
-        </div>
+        </Campo>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium">Audio (guion de locución)</label>
+        <Campo etiqueta="Audio (guion de locución)">
           <textarea
             value={capa.audio}
             onChange={(e) => actualizarCampo("audio", e.target.value)}
             rows={4}
-            className="border rounded px-3 py-2 text-sm"
           />
-        </div>
+        </Campo>
 
-        <div className="flex gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium">Duración estimada</label>
+        <div className="flex flex-wrap gap-4">
+          <Campo etiqueta="Duración estimada">
             <input
               type="text"
               value={capa.duracion}
               onChange={(e) => actualizarCampo("duracion", e.target.value)}
-              className="border rounded px-3 py-2 text-sm"
             />
-          </div>
-          <div className="flex flex-col gap-1 flex-1">
-            <label className="text-sm font-medium">Nombre de archivo de audio</label>
+          </Campo>
+          <Campo etiqueta="Nombre de archivo de audio" className="flex-1 min-w-[14rem]">
             <input
               type="text"
               value={capa.nombreArchivo}
               onChange={(e) => actualizarCampo("nombreArchivo", e.target.value)}
-              className="border rounded px-3 py-2 text-sm"
             />
-          </div>
+          </Campo>
         </div>
-      </div>
+      </section>
+
+      <section className="tarjeta">
+        <Campo
+          etiqueta="Brief para la IA (opcional)"
+          ayuda={
+            capa.generacion === "pendiente" && capa.estado !== "aprobada"
+              ? "Esta capa está pendiente de generación: podrás generarla desde la pantalla Generar con IA de la lección."
+              : undefined
+          }
+        >
+          <textarea
+            value={capa.brief}
+            onChange={(e) => setCapa({ ...capa, brief: e.target.value })}
+            onBlur={guardarBrief}
+            rows={2}
+            maxLength={600}
+            placeholder="Qué debe cubrir esta capa. Se usa al generar su contenido con IA."
+          />
+        </Campo>
+      </section>
 
       {catalogo.campos.map((config) => (
         <Repeater
@@ -227,24 +271,39 @@ export default function CapaEditor({ id }: { id: string }) {
       ))}
 
       {errores.length > 0 && (
-        <div className="border border-red-300 bg-red-50 rounded-lg p-3">
-          <p className="text-sm font-semibold text-red-700 mb-1">Falta completar:</p>
-          <ul className="list-disc list-inside text-sm text-red-700">
+        <Aviso tipo="error">
+          <p className="font-bold mb-1">✕ Falta completar:</p>
+          <ul className="list-disc list-inside">
             {errores.map((e, i) => (
               <li key={i}>{e}</li>
             ))}
           </ul>
-        </div>
+        </Aviso>
       )}
 
-      <div className="flex items-center gap-3">
-        <button
-          onClick={aprobar}
-          className="bg-black text-white rounded px-4 py-2 text-sm"
-        >
+      <PanelRespaldo
+        generacion={capa.generacion}
+        citas={capa.citas ?? []}
+        alertas={capa.alertas ?? []}
+        aprobada={capa.estado === "aprobada"}
+        revisada={revisada}
+        onRevisada={setRevisada}
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Boton variante="primario" onClick={aprobar} disabled={requiereRevision} aria-describedby="razon-aprobar">
           Aprobar capa
-        </button>
-        {guardando && <span className="text-xs text-zinc-400">Guardando...</span>}
+        </Boton>
+        {requiereRevision && (
+          <span id="razon-aprobar" className="text-[13px] font-semibold">
+            <span aria-hidden className="estado-error">✕ </span>Marca primero la revisión de citas y alertas
+          </span>
+        )}
+        {guardando && (
+          <span role="status" className="text-[13px] text-texto-suave">
+            Guardando...
+          </span>
+        )}
         <div className="flex-1" />
         <BotonEliminar
           url={`/api/capas/${capa.id}`}

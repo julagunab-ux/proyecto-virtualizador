@@ -2,6 +2,7 @@
 
 import { ItemData, RepeaterConfig } from "@/lib/types";
 import ItemCard from "./ItemCard";
+import Boton from "./ui/Boton";
 
 export default function Repeater({
   config,
@@ -21,17 +22,17 @@ export default function Repeater({
     .sort((a, b) => a.orden - b.orden);
 
   return (
-    <div className="border rounded-lg p-3 space-y-2 bg-zinc-50">
-      <div className="flex justify-between items-center">
-        <h3 className="text-sm font-semibold">{config.itemLabel}s</h3>
+    <section className="ficha space-y-3">
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <h3 className="etiqueta">{config.itemLabel}s</h3>
         {config.repeatable && (
-          <button onClick={onAdd} className="text-xs bg-black text-white rounded px-2 py-1">
+          <Boton chico onClick={onAdd}>
             + Agregar {config.itemLabel.toLowerCase()}
-          </button>
+          </Boton>
         )}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {propios.map((item) => (
           <ItemCard
             key={item.id}
@@ -42,9 +43,9 @@ export default function Repeater({
           />
         ))}
         {propios.length === 0 && (
-          <p className="text-xs text-zinc-400">Sin {config.itemLabel.toLowerCase()}s aún.</p>
+          <p className="text-[13px]">Sin {config.itemLabel.toLowerCase()}s aún.</p>
         )}
       </div>
-    </div>
+    </section>
   );
 }

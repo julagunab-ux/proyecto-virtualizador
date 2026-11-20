@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
 
 export default function CrearCapaForm({
   diapositivaId,
@@ -30,16 +31,16 @@ export default function CrearCapaForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap gap-2 border rounded-lg p-4 bg-zinc-50">
-      <input value={numero} onChange={(e) => setNumero(e.target.value)} className="border rounded px-2 py-1 text-sm w-20" />
-      <select value={interaccion} onChange={(e) => setInteraccion(e.target.value)} className="border rounded px-2 py-1 text-sm flex-1">
+    <form onSubmit={handleSubmit} className="tarjeta flex flex-wrap gap-3">
+      <input aria-label="Número de la capa" value={numero} onChange={(e) => setNumero(e.target.value)} className="w-20" />
+      <select aria-label="Interacción" value={interaccion} onChange={(e) => setInteraccion(e.target.value)} className="flex-1 min-w-0">
         {interacciones.map((nombre) => (
           <option key={nombre} value={nombre}>{nombre}</option>
         ))}
       </select>
-      <button type="submit" disabled={loading} className="bg-black text-white rounded px-3 py-1 text-sm">
+      <Boton type="submit" variante="secundario" disabled={loading}>
         {loading ? "Creando..." : "Agregar capa"}
-      </button>
+      </Boton>
     </form>
   );
 }

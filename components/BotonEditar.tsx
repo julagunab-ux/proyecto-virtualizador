@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
+import Campo from "@/components/ui/Campo";
+import Modal from "@/components/ui/Modal";
 
 export type Opcion = string | { valor: string; label: string };
 
@@ -73,37 +76,23 @@ export default function BotonEditar({
     router.refresh();
   }
 
-  const claseCampo = "border rounded px-2 py-1 text-sm";
-
   return (
     <>
-      <button
-        onClick={abrir}
-        className="text-xs text-blue-600 hover:underline whitespace-nowrap"
-      >
+      <button onClick={abrir} className="enlace text-[13px] whitespace-nowrap">
         {texto}
       </button>
 
       {abierto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
-          onClick={() => setAbierto(false)}
-        >
-          <form
-            onSubmit={guardar}
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-lg p-5 w-full max-w-md max-h-[90vh] overflow-y-auto space-y-3 shadow-lg"
-          >
-            <h2 className="text-lg font-semibold">{titulo}</h2>
+        <Modal titulo={titulo} onCerrar={() => setAbierto(false)}>
+          <form onSubmit={guardar} className="space-y-3">
+            <h2 className="text-lg">{titulo}</h2>
 
             {campos.map((c) => (
-              <div key={c.key} className="flex flex-col gap-1">
-                <label className="text-sm font-medium">{c.label}</label>
+              <Campo key={c.key} etiqueta={c.label}>
                 {c.type === "select" ? (
                   <select
                     value={String(form[c.key] ?? "")}
                     onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
-                    className={claseCampo}
                   >
                     {(c.opciones || []).map((op) => (
                       <option key={valorOpcion(op)} value={valorOpcion(op)}>
@@ -116,7 +105,6 @@ export default function BotonEditar({
                     value={String(form[c.key] ?? "")}
                     onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
                     rows={5}
-                    className={claseCampo}
                     required={!c.opcional}
                   />
                 ) : (
@@ -124,33 +112,22 @@ export default function BotonEditar({
                     type={c.type === "number" ? "number" : "text"}
                     value={form[c.key] ?? ""}
                     onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
-                    className={claseCampo}
                     required={!c.opcional}
                   />
                 )}
-              </div>
+              </Campo>
             ))}
 
-            {ayuda && <p className="text-xs text-zinc-500">{ayuda}</p>}
+            {ayuda && <p className="text-[13px] text-texto-suave">{ayuda}</p>}
 
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setAbierto(false)}
-                className="text-sm border rounded px-3 py-1"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={guardando}
-                className="text-sm bg-black text-white rounded px-3 py-1 disabled:opacity-50"
-              >
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <Boton onClick={() => setAbierto(false)}>Cancelar</Boton>
+              <Boton type="submit" variante="primario" disabled={guardando}>
                 {guardando ? "Guardando..." : "Guardar"}
-              </button>
+              </Boton>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </>
   );

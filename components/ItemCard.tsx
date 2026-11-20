@@ -19,12 +19,12 @@ export default function ItemCard({
   }
 
   return (
-    <div className="border rounded-lg p-3 bg-white space-y-2">
+    <div className="ficha space-y-3">
       <div className="flex justify-between items-center">
-        <span className="text-xs font-semibold text-zinc-500">
+        <span className="etiqueta">
           {config.itemLabel} #{item.orden}
         </span>
-        <button onClick={onDelete} className="text-xs text-red-600 hover:underline">
+        <button onClick={onDelete} className="enlace text-[13px]">
           Eliminar
         </button>
       </div>
@@ -38,8 +38,8 @@ export default function ItemCard({
         />
       ))}
 
-      <div className="flex items-center gap-2 pt-1">
-        <label className="flex items-center gap-1 text-xs">
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <label className="flex items-center gap-2 text-[13px] font-bold min-h-[44px]">
           <input
             type="checkbox"
             checked={item.tieneImagen}
@@ -50,16 +50,17 @@ export default function ItemCard({
         {item.tieneImagen && (
           <input
             type="text"
+            aria-label="Descripción de la imagen"
             placeholder="Descripción de la imagen"
             value={item.imagenDesc}
             onChange={(e) => onChange({ ...item, imagenDesc: e.target.value })}
-            className="border rounded px-2 py-1 text-xs flex-1"
+            className="flex-1 min-w-[12rem]"
           />
         )}
       </div>
 
-      <div className="flex items-center gap-2">
-        <label className="flex items-center gap-1 text-xs">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-[13px] font-bold min-h-[44px]">
           <input
             type="checkbox"
             checked={item.tieneAudio}
@@ -70,10 +71,11 @@ export default function ItemCard({
         {item.tieneAudio && (
           <input
             type="text"
+            aria-label="Guion de audio para este ítem"
             placeholder={config.audioCtx || "Guion de audio para este ítem"}
             value={item.audioTexto}
             onChange={(e) => onChange({ ...item, audioTexto: e.target.value })}
-            className="border rounded px-2 py-1 text-xs flex-1"
+            className="flex-1 min-w-[12rem]"
           />
         )}
       </div>

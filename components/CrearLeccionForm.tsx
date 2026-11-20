@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
 
 export default function CrearLeccionForm({
   cursoId,
@@ -33,40 +34,42 @@ export default function CrearLeccionForm({
     router.refresh();
   }
 
-  const campo = "border rounded px-2 py-1 text-sm";
-
   return (
-    <form onSubmit={handleSubmit} className="border rounded-lg p-4 bg-zinc-50 space-y-2">
-      <div className="flex flex-wrap gap-2">
+    <form onSubmit={handleSubmit} className="tarjeta space-y-3">
+      <div className="flex flex-wrap gap-3">
         <input
           type="number"
+          aria-label="Número de la lección"
           value={numero}
           onChange={(e) => setNumero(Number(e.target.value))}
-          className={`${campo} w-20`}
+          className="w-20"
         />
         <input
+          aria-label="Título de la lección"
           placeholder="Título de la lección"
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
-          className={`${campo} flex-1`}
+          className="flex-1 min-w-0"
           required
         />
         <input
+          aria-label="Duración"
           placeholder="Duración (ej. 2 h)"
           value={duracion}
           onChange={(e) => setDuracion(e.target.value)}
-          className={`${campo} w-36`}
+          className="w-36"
         />
       </div>
       <input
+        aria-label="Objetivo de la lección"
         placeholder="Objetivo de la lección"
         value={objetivo}
         onChange={(e) => setObjetivo(e.target.value)}
-        className={`${campo} w-full`}
+        className="w-full"
       />
-      <button type="submit" disabled={loading} className="bg-black text-white rounded px-3 py-1 text-sm">
+      <Boton type="submit" variante="secundario" disabled={loading}>
         {loading ? "Creando..." : "Agregar lección"}
-      </button>
+      </Boton>
     </form>
   );
 }

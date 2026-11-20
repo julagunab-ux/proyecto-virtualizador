@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Boton from "@/components/ui/Boton";
+import Campo from "@/components/ui/Campo";
+import Chip from "@/components/ui/Chip";
 
 type FuenteVista = {
   id: string;
@@ -70,77 +73,77 @@ export default function EspecificacionesForm({
     router.refresh();
   }
 
-  const campo = "border rounded px-3 py-2 text-sm w-full";
-
   return (
-    <form onSubmit={guardar} className="space-y-6">
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Número de diapositivas (confirmado por ti)</label>
+    <form onSubmit={guardar} className="tarjeta space-y-6">
+      <Campo
+        etiqueta="Número de diapositivas (confirmado por ti)"
+        ayuda="Déjalo vacío si todavía no lo defines. Si lo llenas, queda confirmado y se anota en la bitácora."
+      >
         <input
           type="number"
           min={1}
           max={100}
           value={num}
           onChange={(e) => setNum(e.target.value)}
-          className={campo + " max-w-[10rem]"}
+          className="max-w-[10rem]"
         />
-        <p className="text-xs text-zinc-500">
-          Déjalo vacío si todavía no lo defines. Si lo llenas, queda confirmado y se anota en la bitácora.
-        </p>
-      </div>
+      </Campo>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Fuentes de esta lección</label>
-          <button type="button" onClick={asignarTodas} className="text-xs underline">
-            Asignar todas las consultables
-          </button>
-        </div>
+      <fieldset className="space-y-2">
+        <legend className="etiqueta">Fuentes de esta lección</legend>
+        <button type="button" onClick={asignarTodas} className="enlace text-[13px]">
+          Asignar todas las consultables
+        </button>
         {fuentes.length === 0 && (
-          <p className="text-sm text-zinc-500">El curso aún no tiene fuentes. Agrégalas en la pantalla de Fuentes.</p>
+          <p className="text-sm text-texto-suave">El curso aún no tiene fuentes. Agrégalas en la pantalla de Fuentes.</p>
         )}
-        <ul className="space-y-1">
+        <ul className="space-y-2">
           {fuentes.map((f) => (
             <li key={f.id}>
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-start gap-3 text-sm min-h-[44px]">
                 <input
                   type="checkbox"
                   checked={sel.has(f.id)}
                   disabled={!f.consultable && !sel.has(f.id)}
                   onChange={() => alternar(f.id)}
-                  className="mt-1"
+                  className="mt-0.5 flex-none"
                 />
                 <span>
                   {f.titulo}
-                  {!f.consultable && <span className="text-xs text-amber-700"> — {f.motivo}</span>}
+                  {!f.consultable && (
+                    <span className="ml-2">
+                      <Chip estado="aviso" simbolo="!">{f.motivo}</Chip>
+                    </span>
+                  )}
                 </span>
               </label>
             </li>
           ))}
         </ul>
-      </div>
+      </fieldset>
 
-      <div className="space-y-1">
-        <label className="text-sm font-medium">Notas para esta lección</label>
+      <Campo etiqueta="Notas para esta lección">
         <textarea
           value={notas}
           onChange={(e) => setNotas(e.target.value)}
           rows={5}
           maxLength={4000}
           placeholder="Enfoque, qué enfatizar, qué evitar, nivel de detalle, ejemplos que sí o no deben usarse..."
-          className={campo}
+          className="w-full"
         />
-      </div>
+      </Campo>
 
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={guardando}
-          className="bg-black text-white rounded px-4 py-2 text-sm disabled:opacity-50"
-        >
+      <div className="flex flex-wrap items-center gap-3">
+        <Boton type="submit" variante="primario" disabled={guardando}>
           {guardando ? "Guardando..." : "Guardar especificaciones"}
-        </button>
-        {mensaje && <span className="text-sm text-zinc-600">{mensaje}</span>}
+        </Boton>
+        {mensaje && (
+          <span role="status">
+            <Chip estado={mensaje === "Guardado" ? "exito" : "error"} simbolo={mensaje === "Guardado" ? "✓" : "✕"}>
+              {mensaje}
+            </Chip>
+          </span>
+        )}
       </div>
     </form>
   );

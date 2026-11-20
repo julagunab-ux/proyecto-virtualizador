@@ -31,11 +31,11 @@ export default async function BitacoraPage({
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href={`/cursos/${curso.id}`} className="text-sm text-zinc-500">
+      <Link href={`/cursos/${curso.id}`} className="text-sm text-texto-suave">
         &larr; {curso.titulo}
       </Link>
-      <h1 className="text-2xl font-semibold mt-2 mb-1">Bitácora de decisiones</h1>
-      <p className="text-sm text-zinc-500 mb-6">
+      <h1 className="mt-2 mb-1">Bitácora de decisiones</h1>
+      <p className="text-sm text-texto-suave mb-6">
         Lo decidido en el inicio y cualquier cambio de criterio, para no repreguntar en sesiones futuras.
       </p>
 
@@ -44,11 +44,11 @@ export default async function BitacoraPage({
         lecciones={curso.lecciones.map((l) => `Lección ${l.numero}: ${l.titulo}`)}
       />
 
-      <ul className="mt-8 space-y-3">
+      <ul className="mt-8 space-y-4">
         {curso.decisiones.map((d) => (
-          <li key={d.id} className="border rounded-lg p-4 flex justify-between items-start gap-3">
-            <div className="space-y-1">
-              <p className="text-xs text-zinc-500">
+          <li key={d.id} className="ficha flex flex-wrap justify-between items-start gap-3">
+            <div className="space-y-1 min-w-0 flex-1">
+              <p className="text-[13px] text-texto-suave">
                 {ETIQUETA_TIPO[d.tipo] ?? d.tipo} · {d.createdAt.toLocaleString("es-CO")}
                 {d.leccionRef && ` · ${d.leccionRef}`}
               </p>
@@ -61,7 +61,7 @@ export default async function BitacoraPage({
           </li>
         ))}
         {curso.decisiones.length === 0 && (
-          <p className="text-zinc-500">Aún no hay entradas en la bitácora.</p>
+          <p className="text-texto-suave">Aún no hay entradas en la bitácora.</p>
         )}
       </ul>
     </div>

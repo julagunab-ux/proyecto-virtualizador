@@ -23,28 +23,28 @@ export default async function BusquedaPage({
 
   return (
     <div className="max-w-3xl mx-auto py-16 px-6">
-      <Link href={`/cursos/${curso.id}`} className="text-sm text-zinc-500">
+      <Link href={`/cursos/${curso.id}`} className="text-sm text-texto-suave">
         &larr; {curso.titulo}
       </Link>
-      <h1 className="text-2xl font-semibold mt-2 mb-1">Búsqueda en las fuentes</h1>
-      <p className="text-sm text-zinc-600 mb-6">
+      <h1 className="mt-2 mb-1">Búsqueda en las fuentes</h1>
+      <p className="text-sm text-texto-suave mb-6">
         Prueba qué recupera el sistema antes de generar contenido. Solo se consultan las fuentes aprobadas e indexadas.
       </p>
 
-      <div className="border rounded p-3 mb-6 text-sm space-y-1">
+      <div className="tarjeta mb-8 text-sm space-y-1">
         <p>
-          <span className="font-medium">Consultables ({consultables.length}):</span>{" "}
+          <span className="font-bold">Consultables ({consultables.length}):</span>{" "}
           {consultables.length ? consultables.map((f) => f.titulo).join("; ") : "ninguna"}
         </p>
         {noConsultables.length > 0 && (
-          <p className="text-zinc-600">
-            <span className="font-medium">Excluidas ({noConsultables.length}):</span>{" "}
+          <p>
+            <span className="font-bold">Excluidas ({noConsultables.length}):</span>{" "}
             {noConsultables
               .map((f) => `${f.titulo} (${!f.aprobada ? "sin aprobar" : f.estadoIndexado})`)
               .join("; ")}
           </p>
         )}
-        <p className="text-xs text-zinc-500">
+        <p className="text-[13px]">
           Una fuente recién indexada puede tardar unos segundos en aparecer en los resultados.
         </p>
       </div>
