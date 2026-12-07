@@ -63,6 +63,25 @@ describe("clasificar", () => {
   });
 });
 
+describe("respuestas cortadas (finish_reason length)", () => {
+  it("cortada y con JSON inválido es respuesta_cortada e indica el límite", () => {
+    const r = clasificar({ ...base, estado: 200, detalle: `${PREFIJO_JSON_INVALIDO}Unexpected end`, cortada: true, maxTokens: 4000 });
+    expect(r.ok).toBe(false);
+    expect(r.motivo).toBe("respuesta_cortada");
+    expect(r.explicacion).toContain("4000");
+  });
+
+  it("cortada pero válida sigue siendo éxito con advertencia", () => {
+    const r = clasificar({ ...base, estado: 200, cortada: true, maxTokens: 6000 });
+    expect(r.ok).toBe(true);
+    expect(r.explicacion).toContain("límite");
+  });
+
+  it("la vista conserva la marca de cortada", () => {
+    expect(vistaIntentos([{ ...base, estado: 200, cortada: true }])[0].cortada).toBe(true);
+  });
+});
+
 describe("resumenTraza", () => {
   it("con ganador y fallos previos", () => {
     const vista = vistaIntentos([

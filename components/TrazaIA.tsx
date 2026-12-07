@@ -10,6 +10,7 @@ import { type IntentoVista, resumenTraza } from "@/lib/trazaIA";
 export default function TrazaIA({ traza, anidada = false }: { traza?: IntentoVista[] | null; anidada?: boolean }) {
   if (!traza?.length) return null;
   const hayExito = traza.some((t) => t.ok);
+  const cortadas = traza.filter((t) => t.cortada).length;
 
   return (
     <section
@@ -23,7 +24,17 @@ export default function TrazaIA({ traza, anidada = false }: { traza?: IntentoVis
         <span className="sr-only">{hayExito ? "Respondió:" : "Falló:"}</span>
         {resumenTraza(traza)}
       </p>
-      <details className="mt-2" open={!hayExito}>
+      {cortadas > 0 && (
+        <p className="mt-1 flex items-start gap-2 text-[13px]">
+          <span aria-hidden className="simbolo estado-aviso">!</span>
+          <span>
+            <span className="sr-only">Aviso: </span>
+            {cortadas === 1 ? "Una respuesta llegó" : `${cortadas} respuestas llegaron`} al límite de tokens (cortada).
+            Revisa el detalle.
+          </span>
+        </p>
+      )}
+      <details className="mt-2" open={!hayExito || cortadas > 0}>
         <summary className="text-[13px] font-semibold underline decoration-[1.5px] underline-offset-[3px]">
           Ver todos los intentos
         </summary>
@@ -44,6 +55,7 @@ export default function TrazaIA({ traza, anidada = false }: { traza?: IntentoVis
                   <span className="text-texto-suave">· llave {t.llave}</span>
                   <span className="text-texto-suave">· estado {t.estado}</span>
                   {t.ms != null && <span className="text-texto-suave">· {(t.ms / 1000).toFixed(1)} s</span>}
+                  {t.cortada && <span className="font-semibold estado-aviso">· ! cortada</span>}
                 </p>
                 <p className="mt-0.5">{t.explicacion}</p>
               </div>

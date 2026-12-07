@@ -1,4 +1,4 @@
-import { llamarIA, ErrorIA, type Intento, type MensajeIA, type UsoIA } from "@/lib/ai";
+import { llamarIA, ErrorIA, tiemposIA, MARGEN_MINIMO_INTENTO_MS, type Intento, type MensajeIA, type UsoIA } from "@/lib/ai";
 import type { Resultado } from "@/lib/busqueda";
 import type { RepeaterConfig } from "@/lib/types";
 import { PREFIJO_JSON_INVALIDO } from "@/lib/trazaIA";
@@ -42,7 +42,7 @@ export async function pedirJSON<T>(
   opciones: { temperatura?: number; maxTokens?: number; timeoutMs?: number; plazoTotalMs?: number }
 ): Promise<{ dato: T; modelo: string; uso: UsoIA; ms: number; intentos: Intento[] }> {
   const inicio = Date.now();
-  const plazo = opciones.plazoTotalMs ?? 52_000;
+  const plazo = opciones.plazoTotalMs ?? tiemposIA().plazoTotalMs;
   const uso: UsoIA = { tokensEntrada: 0, tokensSalida: 0 };
   const intentos: Intento[] = []; // los de todas las vueltas, en orden
   let maxTokens = opciones.maxTokens;
@@ -52,7 +52,7 @@ export async function pedirJSON<T>(
 
   for (let intento = 0; intento < 2; intento++) {
     const restante = plazo - (Date.now() - inicio);
-    if (intento > 0 && restante < 15_000) break; // no alcanza el tiempo para reintentar
+    if (intento > 0 && restante < MARGEN_MINIMO_INTENTO_MS) break; // no alcanza el tiempo para reintentar
 
     let r;
     try {
@@ -74,7 +74,7 @@ export async function pedirJSON<T>(
       const ganador = intentos[intentos.length - 1];
       if (ganador) ganador.detalle = `${PREFIJO_JSON_INVALIDO}${ultimoError}`.slice(0, 200);
       // tokensEstructura/tokensCapa ya escalan el límite; aquí solo se amplía si se cortó, sin bajarlo nunca.
-      if (r.cortada && maxTokens) maxTokens = Math.max(maxTokens, Math.min(Math.round(maxTokens * 1.5), 16_000));
+      if (r.cortada && maxTokens) maxTokens = Math.max(maxTokens, Math.min(Math.round(maxTokens * 1.5), MAX_TOKENS));
       actuales = [
         ...mensajes,
         { role: "assistant", content: r.texto },
@@ -86,7 +86,13 @@ export async function pedirJSON<T>(
     }
   }
 
-  throw new ErrorJSON(`La IA no devolvió un resultado válido: ${ultimoError}`, modeloUsado, uso, intentos);
+  const cortada = intentos.some((i) => i.cortada);
+  throw new ErrorJSON(
+    `La IA no devolvió un resultado válido${cortada ? " (la respuesta se cortó al llegar al límite de tokens)" : ""}: ${ultimoError}`,
+    modeloUsado,
+    uso,
+    intentos
+  );
 }
 
 /** Respuestas que llegaron pero no validaron: conserva los tokens gastados y los intentos para el registro de uso. */
@@ -105,15 +111,39 @@ export class ErrorJSON extends Error {
 
 /* ---------- Límite de tokens según el tamaño esperado ---------- */
 
-/** Una estructura crece con el número de diapositivas (hasta 8 capas cada una). */
-export function tokensEstructura(numDiapositivas: number) {
-  return Math.min(16_000, 1_500 + numDiapositivas * 700);
+export const MIN_TOKENS = 512;
+export const MAX_TOKENS = 16_000;
+
+const advertidos = new Set<string>(); // una advertencia por variable y valor, no una por llamada
+
+/**
+ * Límite fijo de una variable de entorno (entero entre MIN_TOKENS y MAX_TOKENS).
+ * Si no existe, devuelve null y se usa el cálculo por tamaño; si es inválida, también, con advertencia.
+ */
+export function tokensDeEntorno(nombre: string): number | null {
+  const crudo = process.env[nombre]?.trim();
+  if (!crudo) return null;
+  const n = Number(crudo);
+  if (Number.isInteger(n) && n >= MIN_TOKENS && n <= MAX_TOKENS) return n;
+  const clave = `${nombre}=${crudo}`;
+  if (!advertidos.has(clave)) {
+    advertidos.add(clave);
+    console.warn(
+      `[generacion] ${nombre}="${crudo}" no es un entero entre ${MIN_TOKENS} y ${MAX_TOKENS}; se usa el límite calculado por tamaño.`
+    );
+  }
+  return null;
 }
 
-/** Una capa crece con los tipos de ítem repetibles que define su interacción. */
+/** Una estructura crece con el número de diapositivas (hasta 8 capas cada una). AI_MAX_TOKENS_ESTRUCTURA lo fija. */
+export function tokensEstructura(numDiapositivas: number) {
+  return tokensDeEntorno("AI_MAX_TOKENS_ESTRUCTURA") ?? Math.min(MAX_TOKENS, 1_500 + numDiapositivas * 700);
+}
+
+/** Una capa crece con los tipos de ítem repetibles que define su interacción. AI_MAX_TOKENS_CAPA lo fija. */
 export function tokensCapa(definicion: RepeaterConfig[]) {
   const repetibles = definicion.filter((r) => r.repeatable).length;
-  return Math.min(12_000, 4_000 + repetibles * 2_000);
+  return tokensDeEntorno("AI_MAX_TOKENS_CAPA") ?? Math.min(12_000, 4_000 + repetibles * 2_000);
 }
 
 /* ---------- Fragmentos de fuentes ---------- */
