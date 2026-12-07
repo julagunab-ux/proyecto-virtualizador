@@ -11,6 +11,7 @@ export type MotivoFallo =
   | "solicitud_invalida"
   | "respuesta_vacia"
   | "json_invalido"
+  | "respuesta_cortada"
   | "tiempo_agotado"
   | "error_proveedor"
   | "otro";
@@ -21,6 +22,8 @@ export type IntentoCrudo = {
   estado: number | "error";
   detalle?: string;
   ms?: number;
+  cortada?: boolean;
+  maxTokens?: number;
 };
 
 export type IntentoVista = {
@@ -28,6 +31,7 @@ export type IntentoVista = {
   llave: number;
   estado: number | "error";
   ms?: number;
+  cortada?: boolean; // finish_reason "length"
   ok: boolean;
   motivo?: MotivoFallo;
   explicacion: string;
@@ -43,6 +47,22 @@ function tokensDisponibles(detalle?: string): number | null {
 
 export function clasificar(i: IntentoCrudo): { ok: boolean; motivo?: MotivoFallo; explicacion: string } {
   const d = (i.detalle ?? "").toLowerCase();
+  const limite = i.maxTokens ? `${i.maxTokens} tokens` : "tokens";
+  const subir = "Sube AI_MAX_TOKENS_ESTRUCTURA o AI_MAX_TOKENS_CAPA (máximo 16000) o usa un modelo que razone menos.";
+
+  if (i.cortada) {
+    if (i.estado === 200 && !i.detalle) {
+      return {
+        ok: true,
+        explicacion: `Respondió, pero llegó al límite de ${limite}: revisa que el contenido no haya quedado incompleto.`,
+      };
+    }
+    return {
+      ok: false,
+      motivo: "respuesta_cortada",
+      explicacion: `La respuesta se cortó al llegar al límite de ${limite} y quedó incompleta. ${subir}`,
+    };
+  }
 
   if (i.estado === 200 && !i.detalle) {
     return { ok: true, explicacion: "Respondió correctamente." };
@@ -117,6 +137,7 @@ export function vistaIntentos(intentos: IntentoCrudo[]): IntentoVista[] {
     llave: i.llave,
     estado: i.estado,
     ms: i.ms,
+    ...(i.cortada ? { cortada: true } : {}),
     ...clasificar(i),
   }));
 }

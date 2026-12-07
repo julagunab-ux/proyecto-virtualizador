@@ -3,8 +3,10 @@ import { llamarIA, configIA, ErrorIA } from "@/lib/ai";
 import { vistaIntentos } from "@/lib/trazaIA";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 150;
 
 // Con 20 tokens los modelos de razonamiento salen vacíos y parecen rotos.
+// llamarIA aplica a los gratuitos (":free", "openrouter/free") AI_TIMEOUT_INTENTO_FREE_MS y una sola llave.
 const MAX_TOKENS_PRUEBA = 300;
 
 export async function GET() {

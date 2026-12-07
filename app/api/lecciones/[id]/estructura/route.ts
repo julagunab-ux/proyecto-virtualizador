@@ -15,7 +15,8 @@ import {
 import { registrarUso, topeDiarioExcedido } from "@/lib/costos";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// Plazo de la IA (AI_PLAZO_TOTAL_MS, 120 s por defecto) más la búsqueda en fuentes y el guardado.
+export const maxDuration = 150;
 
 export async function POST(
   req: NextRequest,
@@ -116,7 +117,7 @@ export async function POST(
     const { dato, modelo, uso, ms, intentos } = await pedirJSON(
       mensajes,
       (d) => validarEstructura(d, numDiapositivas, catalogo.map((c) => c.nombre)),
-      { temperatura: 0.5, maxTokens: tokensEstructura(numDiapositivas), timeoutMs: 55_000, plazoTotalMs: 52_000 }
+      { temperatura: 0.5, maxTokens: tokensEstructura(numDiapositivas) }
     );
 
     await prisma.leccion.update({
